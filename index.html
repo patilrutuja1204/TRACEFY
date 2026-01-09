@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>TRACEFY</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #153c6b, #040d1a);
+            color: white
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 0
+        }
+
+        header h1 {
+            margin: 0;
+            letter-spacing: 2px
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #cbd5e1;
+            font-size: 18px
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 260px 1fr 320px;
+            gap: 25px;
+            padding: 30px;
+            height: calc(100vh - 120px)
+        }
+
+        .panel {
+            background: rgba(15, 34, 63, .9);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .4)
+        }
+
+        .panel h3 {
+            font-size: 14px;
+            color: #9ecbff;
+            margin-top: 0
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: none
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: 500
+        }
+
+        button:hover {
+            background: #163ba1
+        }
+
+        .visual {
+            background: rgba(5, 20, 40, .85);
+            border-radius: 16px;
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, .6);
+            display: flex;
+            align-items: last baseline;
+            justify-content: center;
+            padding: 20px 30px 120px
+        }
+
+        .trace-box {
+            background: rgba(14, 51, 100, 0.7);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
+            max-height: 240px;
+            overflow-y: auto;
+            font-size: 13px
+        }
+
+        .code-line {
+            padding: 4px 6px;
+            border-radius: 4px
+        }
+
+        .current {
+            background: #5bdbfc;
+            color: black;
+            font-weight: bold
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 13px;
+            color: #9ecbff;
+            letter-spacing: .5px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+
+        button {
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+        }
+
+        .speed-control {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0 16px;
+        }
+
+        .speed-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background:  #1d4c96;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            border: 1px solid #334155;
+            transition: .2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .4);
+        }
+
+        .speed-btn:hover {
+            background: #2563eb;
+        }
+
+        .speed-btn.active {
+            background: #38bdf8;
+            color: black;
+            font-weight: bold;
+        }
+
+        .control-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 12px;
+        }
+
+        .ctrl-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #1d4c96;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: .2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .4);
+        }
+
+        .ctrl-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .ctrl-btn.danger {
+            background:  #1d4c96;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>TRACEFY</h1>
+        <p>Simple, Slow & Traceable DSA Visualizer</p>
+    </header>
+
+    <div class="main">
+
+        <!-- LEFT PANEL -->
+        <div class="panel">
+            <h3>Manual Array</h3>
+            <input id="manualArray" placeholder="e.g. 34,55,2,77,8">
+            <button onclick="setManualArray()">Set Array</button>
+
+            <h3>Random Array</h3>
+            <input id="arraySize" type="number" value="9">
+            <button onclick="generateArray()">Generate</button>
+
+            <h3>Algorithm</h3>
+            <select id="algorithm">
+                <option value="bubble">Bubble Sort</option>
+                <option value="selection">Selection Sort</option>
+                <option value="insertion">Insertion Sort</option>
+                <option value="quick">Quick Sort</option>
+                <option value="merge">Merge Sort</option>
+                <option value="linear">Linear Search</option>
+                <option value="binary">Binary Search</option>
+            </select>
+
+            <h3>Search Key (for searching)</h3>
+            <input id="searchKey" placeholder="Enter value to search">
+
+            <h3>Speed</h3>
+
+            <div class="speed-control">
+                <div class="speed-btn active" data-speed="1000">0.5x</div>
+                <div class="speed-btn" data-speed="800">1x</div>
+                <div class="speed-btn" data-speed="450">1.5x</div>
+                <div class="speed-btn" data-speed="200">2x</div>
+            </div>
+
+            <div class="control-bar">
+                <div class="ctrl-btn" onclick="start()" title="Start">▶</div>
+                <div class="ctrl-btn" onclick="pause()" title="Pause">⏸</div>
+                <div class="ctrl-btn" onclick="resume()" title="Resume">⏯</div>
+                <div class="ctrl-btn danger" onclick="reset()" title="Reset">⟲</div>
+            </div>
+
+            <!-- Hidden real speed input for JS -->
+            <input type="hidden" id="speed" value="1000">
+
+            <!--button onclick="nextStep()">▶ Next Step</button-->
+
+        </div>
+
+        <!-- CENTER -->
+        <div class="visual" id="visual"></div>
+
+        <!-- RIGHT PANEL-->
+        <div class="panel">
+            <h3>Recursion Info</h3>
+            <div class="trace-box" id="depthBox">Depth: 0</div>
+
+            <h3>Live Analytics</h3>
+            <div class="trace-box" id="analytics">
+                Comparisons: 0<br>
+                Swaps: 0<br>
+                Steps: 0
+            </div>
+            <h3>Algorithm Complexity</h3>
+            <div id="complexityBox" class="trace-box"></div>
+
+
+            <h3>Pseudocode</h3>
+            <div id="pseudocode" class="trace-box"></div>
+
+            <h3>Algorithm Steps</h3>
+            <div id="steps" class="trace-box"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let stepMode = false;
+        let stepResolve;
+        let cancelRun = false; //#################################################
+        let recursionDepth = 0;
+        let comparisons = 0, swaps = 0, stepsCount = 0;
+        let arr = [], paused = false, running = false;
+
+        /* UTIL */
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        async function wait() {
+            while (paused) {
+                if (cancelRun) return;
+                await sleep(100);
+            }
+        }
+
+
+        const speed = () => +document.getElementById("speed").value;
+
+        /*NEXXT STEP BUTTON*/
+        /*function nextStep() {
+            stepMode = true;
+            paused = false;
+            if (stepResolve) stepResolve();
+        }*/
+
+        async function controlledWait() {
+            if (stepMode) {
+                paused = true;
+                await new Promise(resolve => stepResolve = resolve);
+                paused = false;
+            }
+        }
+
+        /*DEPTH RECURSION*/
+        function updateDepth() {
+            document.getElementById("depthBox").innerText =
+                "Depth: " + recursionDepth;
+        }
+
+        /*ANALYTICS*/
+        function resetAnalytics() {
+            comparisons = swaps = stepsCount = 0;
+            updateAnalytics();
+        }
+
+        function updateAnalytics() {
+            document.getElementById("analytics").innerHTML =
+                `Comparisons: ${comparisons}<br>Swaps: ${swaps}<br>Steps: ${stepsCount}`;
+        }
+
+        /* ARRAY */
+        function generateArray() {
+            const n = +document.getElementById("arraySize").value;
+            arr = Array.from({ length: n }, () => Math.floor(Math.random() * 90) + 10);
+            render();
+        }
+        function setManualArray() {
+            arr = document.getElementById("manualArray").value.split(",").map(Number);
+            render();
+        }
+
+        /* RENDER */
+        function render(active = [], swap = [], sorted = []) {
+            const box = document.getElementById("visual");
+            box.innerHTML = "";
+
+            arr.forEach((v, i) => {
+                let w = document.createElement("div");
+                w.style.display = "flex"; w.style.flexDirection = "column"; w.style.alignItems = "center"; w.style.margin = "0 8px";
+
+                let t = document.createElement("div"); t.textContent = v; t.style.marginBottom = "6px";
+
+                let b = document.createElement("div");
+                b.style.height = v * 2 + "px"; b.style.width = "40px"; b.style.borderRadius = "10px";
+
+                let color = "linear-gradient(#60a5fa,#1e3a8a)"; // default
+
+                if (sorted.includes(i)) color = "linear-gradient(#4ade80,#15803d)";       // green
+                else if (swap.includes(i)) color = "linear-gradient(#facc15,#ca8a04)";    // yellow
+                else if (active.includes(i)) color = "linear-gradient(#fb7185,#be123c)";  // red
+
+                b.style.background = color;
+                b.style.filter = `brightness(${1 - recursionDepth * 0.05})`;
+
+                let d = document.createElement("div"); d.textContent = i; d.style.marginTop = "8px"; d.style.fontSize = "12px";
+
+                w.append(t, b, d); box.appendChild(w);
+            });
+        }
+
+        document.querySelectorAll(".speed-btn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                document.getElementById("speed").value = btn.dataset.speed;
+            };
+        });
+
+
+        /* PSEUDOCODE */
+        function setPseudo(lines) {
+            const p = document.getElementById("pseudocode"); p.innerHTML = "";
+            lines.forEach((l, i) => { let d = document.createElement("div"); d.id = "line" + i; d.className = "code-line"; d.textContent = l; p.appendChild(d); });
+        }
+        function highlight(i) {
+            document.querySelectorAll(".code-line").forEach(l => l.classList.remove("current"));
+            let e = document.getElementById("line" + i);
+            if (e) e.classList.add("current");
+        }
+
+        /* STEPS *//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        function setSteps(algo) {
+            const steps = {
+                bubble: ["Compare adjacent", "Swap if needed", "Repeat passes"],
+                selection: ["Find minimum", "Swap", "Move boundary"],
+                insertion: ["Pick key", "Shift", "Insert"],
+                quick: ["Choose pivot", "Partition", "Recursive sort"],
+                merge: ["Divide", "Sort halves", "Merge"],
+                linear: ["Check each element", "Compare with key", "Stop if found"],
+                binary: ["Sort array", "Find mid", "Search left/right"]
+            };
+            const box = document.getElementById("steps"); box.innerHTML = "";
+            steps[algo].forEach(s => { let d = document.createElement("div"); d.textContent = s; box.appendChild(d); });
+        }
+
+        /* CONTROLS */////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        const pause = () => paused = true;
+        const resume = () => paused = false;
+
+        function reset() {
+            paused = false;
+            running = false;
+            cancelRun = true;
+
+            resetAnalytics();
+
+            document.getElementById("pseudocode").innerHTML = "";
+            document.getElementById("steps").innerHTML = "";
+        }
+
+
+
+        /* START */
+        async function start() {
+            if (running) return;
+
+            cancelRun = false;
+            running = true;
+            paused = false;
+
+            resetAnalytics();
+
+            let algo = document.getElementById("algorithm").value;
+            setSteps(algo);
+            setComplexity(algo);
+
+            if (algo === "bubble") await bubbleSort();
+            if (algo === "selection") await selectionSort();
+            if (algo === "insertion") await insertionSort();
+            if (algo === "quick") await quickSort(0, arr.length - 1);
+            if (algo === "merge") await mergeSort(0, arr.length - 1);
+            if (algo === "linear") await linearSearch();
+            if (algo === "binary") await binarySearch();
+            // ✅ FINAL CLEAN FRAME (prevents freezing)
+            render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+            running = false;
+        }
+
+        function setComplexity(algo) {
+            const data = {
+                bubble: `
+Time: Best O(n), Avg O(n²), Worst O(n²)<br>
+Space: O(1)<br>
+Stable: Yes
+        `,
+                selection: `
+Time: Best O(n²), Avg O(n²), Worst O(n²)<br>
+Space: O(1)<br>
+Stable: No
+        `,
+                insertion: `
+Time: Best O(n), Avg O(n²), Worst O(n²)<br>
+Space: O(1)<br>
+Stable: Yes
+        `,
+                quick: `
+Time: Best O(n log n), Avg O(n log n), Worst O(n²)<br>
+Space: O(log n)<br>
+Stable: No
+        `,
+                merge: `
+Time: Best O(n log n), Avg O(n log n), Worst O(n log n)<br>
+Space: O(n)<br>
+Stable: Yes
+        `,
+                linear: `
+Time: Best O(1), Avg O(n), Worst O(n)<br>
+Space: O(1)
+        `,
+                binary: `
+Time: Best O(1), Avg O(log n), Worst O(log n)<br>
+Space: O(1)
+        `
+            };
+
+            document.getElementById("complexityBox").innerHTML = data[algo];
+        }
+
+        /* SORTING */////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        /*BUBBLE SORT*/
+        async function bubbleSort() {
+            setPseudo([
+                "for i = 0 to n-2",
+                "  for j = 0 to n-i-2",
+                "    compare A[j] and A[j+1]",
+                "    if A[j] > A[j+1]",
+                "      swap A[j] and A[j+1]",
+                "  end for",
+                "end for"
+            ]);
+
+            let n = arr.length;
+
+            for (let i = 0; i < n - 1; i++) {
+                highlight(0); await sleep(speed());
+
+                for (let j = 0; j < n - i - 1; j++) {
+                    if (cancelRun) return;
+
+                    highlight(1);
+
+                    // 🔴 Comparing
+                    comparisons++; stepsCount++; updateAnalytics();
+                    render([j, j + 1]);
+                    await wait(); await sleep(speed());
+
+                    highlight(2); await sleep(speed());
+
+                    if (arr[j] > arr[j + 1]) {
+                        highlight(3); await sleep(speed());
+
+                        // 🟡 Swapping
+                        swaps++; stepsCount++; updateAnalytics();
+                        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                        render([], [j, j + 1]);
+                        await sleep(speed());
+                    }
+                }
+
+                // 🟢 Sorted position
+                // render([], [], Array.from({ length: i + 1 }, (_, k) => n - 1 - k));
+                render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+            }
+        }
+
+        /*SELECTION SORT*/
+        async function selectionSort() {
+            setPseudo([
+                "for i = 0 to n-1",
+                "  min = i",
+                "  for j = i+1 to n-1",
+                "    compare A[j] and A[min]",
+                "    if A[j] < A[min]",
+                "      min = j",
+                "  swap A[i] and A[min]",
+                "end for"
+            ]);
+
+            let n = arr.length;
+
+            for (let i = 0; i < n; i++) {
+                highlight(0); await sleep(speed());
+                let min = i;
+                highlight(1); await sleep(speed());
+
+                for (let j = i + 1; j < n; j++) {
+                    if (cancelRun) return;
+
+                    highlight(2);
+
+                    comparisons++; stepsCount++; updateAnalytics();
+                    render([min, j]);
+                    await wait(); await sleep(speed());
+
+                    highlight(3); await sleep(speed());
+
+                    if (arr[j] < arr[min]) {
+                        highlight(4);
+                        min = j;
+                        await sleep(speed());
+                    }
+                }
+
+                swaps++; stepsCount++; updateAnalytics();
+                [arr[i], arr[min]] = [arr[min], arr[i]];
+                render([], [i, min]);
+                await sleep(speed());
+
+                //  render([], [], Array.from({ length: i + 1 }, (_, k) => k));
+                render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+            }
+        }
+
+        /*INSERTION SORT*/
+        async function insertionSort() {
+            setPseudo([
+                "for i = 1 to n-1",
+                "  key = A[i]",
+                "  j = i - 1",
+                "  while j >= 0 and A[j] > key",
+                "    shift A[j] right",
+                "    j = j - 1",
+                "  insert key",
+                "end for"
+            ]);
+
+            let n = arr.length;
+
+            for (let i = 1; i < n; i++) {
+                highlight(0); await sleep(speed());
+
+                let key = arr[i];
+                highlight(1); await sleep(speed());
+
+                let j = i - 1;
+                highlight(2); await sleep(speed());
+
+                while (j >= 0 && arr[j] > key) {
+                    if (cancelRun) return;
+
+                    highlight(3);
+
+                    comparisons++; stepsCount++; updateAnalytics();
+                    render([j, j + 1]);
+                    await wait(); await sleep(speed());
+
+                    arr[j + 1] = arr[j];
+                    j--;
+                    await sleep(speed());
+                }
+
+                swaps++; stepsCount++; updateAnalytics();
+                arr[j + 1] = key;
+                render([], [j + 1]);
+                await sleep(speed());
+
+                //render([], [], Array.from({ length: i + 1 }, (_, k) => k));
+                render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+            }
+        }
+
+        /*QUICK SORT*/
+        async function quickSort(low, high) {
+            if (cancelRun) return;
+
+            setPseudo([
+                "if low < high",
+                "  pivotIndex = partition(low, high)",
+                "  quickSort(low, pivotIndex - 1)",
+                "  quickSort(pivotIndex + 1, high)",
+                "end if"
+            ]);
+
+            if (low < high) {
+                highlight(0); await sleep(speed());
+
+                highlight(1);
+                let p = await partition(low, high);
+                await sleep(speed());
+
+                highlight(2);
+                await quickSort(low, p - 1);
+
+                highlight(3);
+                await quickSort(p + 1, high);
+            }
+        }
+
+        async function partition(low, high) {
+            let pivot = arr[high];
+            let i = low - 1;
+
+            for (let j = low; j < high; j++) {
+                comparisons++; stepsCount++; updateAnalytics();
+                render([j, high]);
+                await wait(); await sleep(speed());
+
+                if (arr[j] < pivot) {
+                    i++;
+                    swaps++; updateAnalytics();
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                    render([], [i, j]);
+                    await sleep(speed());
+                }
+            }
+
+            swaps++; updateAnalytics();
+            [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+            render([], [i + 1, high]);
+            await sleep(speed());
+
+            return i + 1;
+        }
+        /*MERGE SORT*/
+        async function mergeSort(left, right) {
+            if (cancelRun) return;
+
+
+            recursionDepth++;
+            updateDepth();
+
+            setPseudo([
+                "if left < right",
+                "  mid = (left + right) / 2",
+                "  mergeSort(left, mid)",
+                "  mergeSort(mid+1, right)",
+                "  merge(left, mid, right)",
+                "end if"
+            ]);
+
+            if (left < right) {
+                highlight(0); await sleep(speed());
+
+                let mid = Math.floor((left + right) / 2);
+                highlight(1); await sleep(speed());
+
+                highlight(2);
+                await mergeSort(left, mid);
+
+                highlight(3);
+                await mergeSort(mid + 1, right);
+
+                highlight(4);
+                await merge(left, mid, right);
+            }
+
+            recursionDepth--;
+            updateDepth();
+        }
+
+
+
+        async function merge(l, m, r) {
+
+            setPseudo([
+                "copy left half into L[]",
+                "copy right half into R[]",
+                "i = 0, j = 0, k = left",
+                "while i < L.length and j < R.length",
+                "  compare L[i] and R[j]",
+                "  if L[i] <= R[j] then A[k++] = L[i++]",
+                "  else A[k++] = R[j++]",
+                "end while",
+                "copy remaining elements"
+            ]);
+
+            highlight(0); await sleep(speed());
+            let L = arr.slice(l, m + 1);
+
+            highlight(1); await sleep(speed());
+            let R = arr.slice(m + 1, r + 1);
+
+            highlight(2); await sleep(speed());
+            let i = 0, j = 0, k = l;
+
+            while (i < L.length && j < R.length) {
+                highlight(3);
+
+                comparisons++; stepsCount++; updateAnalytics();
+                render([l + i, m + 1 + j]);   // 🔴 comparing actual bars
+                await wait(); await sleep(speed());
+
+                highlight(4); await sleep(speed());
+
+                if (L[i] <= R[j]) {
+                    highlight(5);
+                    swaps++; updateAnalytics();
+                    arr[k] = L[i];
+                    render([], [k]);   // 🟡 placing element
+                    i++;
+                }
+                else {
+                    highlight(6);
+                    swaps++; updateAnalytics();
+                    arr[k] = R[j];
+                    render([], [k]);   // 🟡 placing element
+                    j++;
+                }
+
+                k++;
+                await sleep(speed());
+            }
+
+            highlight(7); await sleep(speed());
+
+            // Remaining left half
+            while (i < L.length) {
+                swaps++; updateAnalytics();
+                arr[k] = L[i];
+                render([], [k]);       // 🟡 placing
+                i++; k++;
+                await sleep(speed());
+            }
+
+            // Remaining right half
+            while (j < R.length) {
+                swaps++; updateAnalytics();
+                arr[k] = R[j];
+                render([], [k]);       // 🟡 placing
+                j++; k++;
+                await sleep(speed());
+            }
+
+            // 🟢 mark merged region as sorted
+            render([], [], Array.from({ length: r - l + 1 }, (_, x) => l + x));
+        }
+
+        /* ALL SEARCHING ALGORITHMS FUNCTIONS */
+        async function linearSearch() {
+            const key = Number(document.getElementById("searchKey").value);
+            if (isNaN(key)) return alert("Enter key!");
+
+            setPseudo([
+                "for i = 0 to n-1",
+                "  compare A[i] with key",
+                "  if equal return",
+                "end for",
+                "not found"
+            ]);
+
+            for (let i = 0; i < arr.length; i++) {
+                if (cancelRun) return;
+
+                highlight(0);
+
+                comparisons++; stepsCount++; updateAnalytics();
+                render([i]);
+                await wait(); await sleep(speed());
+
+                highlight(1); await sleep(speed());
+
+                if (arr[i] === key) {
+                    highlight(2);
+                    render([], [], [i]);
+                    return;
+                }
+            }
+
+            highlight(4);
+            render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+        }
+
+        async function binarySearch() {
+            const key = Number(document.getElementById("searchKey").value);
+            if (isNaN(key)) return alert("Enter key!");
+
+            arr.sort((a, b) => a - b);
+            render();
+
+            setPseudo([
+                "low = 0, high = n-1",
+                "while low <= high",
+                "  mid = (low+high)/2",
+                "  compare A[mid] with key",
+                "  if found return",
+                "  else adjust range",
+                "not found"
+            ]);
+
+            let low = 0, high = arr.length - 1;
+
+            while (low <= high) {
+                highlight(1);
+
+                let mid = Math.floor((low + high) / 2);
+                comparisons++; stepsCount++; updateAnalytics();
+                render([mid]);
+                await wait(); await sleep(speed());
+
+                highlight(3); await sleep(speed());
+
+                if (arr[mid] === key) {
+                    if (cancelRun) return;
+
+                    highlight(4);
+                    render([], [], [mid]);
+                    return;
+                }
+                else if (arr[mid] < key) {
+                    low = mid + 1;
+                }
+                else {
+                    high = mid - 1;
+                }
+            }
+            highlight(6);
+            render([], [], Array.from({ length: arr.length }, (_, i) => i));
+
+        }
+
+
+        /* INIT *///////
+        generateArray();
+    </script>
+
+</body>
+
+</html>
